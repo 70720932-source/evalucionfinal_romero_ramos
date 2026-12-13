@@ -1,0 +1,38 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /var/www/html
+    volumes:
+      - ./src:/var/www/html
+    ports:
+      - "8000:8000"
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: laboraweb
+      MYSQL_USER: laboraweb
+      MYSQL_PASSWORD: secreto_local
+      MYSQL_ROOT_PASSWORD: root_local
+    volumes: ["datos_mysql:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ulaboraweb", "-psecreto_local"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    ports: ["8080:80"]
+    environment:
+      PMA_HOST: db
+    depends_on: [db]
+
+volumes:
+  datos_mysql:
